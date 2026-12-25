@@ -566,6 +566,61 @@ test_that("cmest works correctly for count Y and count M", {
 })
 
 
+test_that("cmest works correctly for count Y and continuous M when astar is not 0", {
+  
+  set.seed(1)
+  # data simulation
+  n <- 1000
+  C <- rnorm(n)
+  A <- rnorm(n, 0.3*C)
+  M <- rnorm(n, 0.3 + 0.4*A + 0.2*C)
+  Y <- rpois(n, exp(-1 + 0.2*A + 0.3*M + 0.2*A*M + 0.1*C))
+  data <- data.frame(A, A0 = A - 1, M, Y, C)
+  
+  # results of cmest
+  res <- cmest(data = data, model = "rb", outcome = "Y", exposure = "A",
+               mediator = "M", basec = "C", EMint = TRUE,
+               mreg = list("linear"), yreg = "poisson",
+               astar = 1, a = 2, mval = list(1),
+               estimation = "paramfunc", inference = "delta")
+  # the same contrast with the exposure recoded to start at 0
+  res_shift <- cmest(data = data, model = "rb", outcome = "Y", exposure = "A0",
+                     mediator = "M", basec = "C", EMint = TRUE,
+                     mreg = list("linear"), yreg = "poisson",
+                     astar = 0, a = 1, mval = list(1),
+                     estimation = "paramfunc", inference = "delta")
+  res_rb <- cmest_rb(data = data, outcome = "Y", exposure = "A",
+                     mediator = "M", basec = "C", EMint = TRUE,
+                     mreg = list("linear"), yreg = "poisson",
+                     astar = 1, a = 2, mval = list(1),
+                     estimation = "paramfunc", inference = "bootstrap", nboot = 2)
+  
+  # reference results
+  yreg <- glm(Y ~ A*M + C, family = poisson, data = data)
+  mreg <- lm(M ~ A + C, data = data)
+  thetas <- unname(coef(yreg))
+  betas <- unname(coef(mreg))
+  theta1 <- thetas[2]
+  theta2 <- thetas[3]
+  theta3 <- thetas[5]
+  a <- 2
+  astar <- 1
+  s <- sigma(mreg)
+  mu_a <- betas[1] + betas[2]*a + betas[3]*mean(C)
+  mu_astar <- betas[1] + betas[2]*astar + betas[3]*mean(C)
+  pnde <- exp((theta1+theta3*(mu_astar+theta2*s^2))*(a-astar)+0.5*theta3^2*s^2*(a^2-astar^2))
+  tnde <- exp((theta1+theta3*(mu_a+theta2*s^2))*(a-astar)+0.5*theta3^2*s^2*(a^2-astar^2))
+  tnie <- exp((theta2+theta3*a)*betas[2]*(a-astar))
+  
+  # test
+  expect_equal(unname(res$effect.pe[c("Rpnde", "Rtnde", "Rte")]), c(pnde, tnde, pnde*tnie))
+  expect_equal(res$effect.pe, res_shift$effect.pe)
+  keep <- c("Rcde", "Rpnde", "Rtnde", "Rpnie", "Rtnie", "Rte", "ERintmed", "ERpnie", "pm")
+  expect_equal(res$effect.se[keep], res_shift$effect.se[keep], tolerance = 1e-6)
+  expect_equal(res_rb$effect.pe, res$effect.pe)
+  
+})
+
 test_that("cmest works correctly for survival Y and ordinal M", {
 
   set.seed(1)
