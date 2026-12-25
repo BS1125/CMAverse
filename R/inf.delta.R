@@ -199,16 +199,16 @@ inf.delta <- function(data = NULL, yreg = NULL, mreg = NULL) {
                                 paste(theta3, paste0("(", astar, ")"), sep = "*", collapse = "+"), "))*(",
                                 beta0, "+", paste(beta1, paste0("(", astar, ")"), sep = "*", collapse = "+"),
                                 "+", XC, "+", theta2, "*", variance, ")+0.5*", variance, "*((",
-                                paste(paste0(theta3, "^2"), paste0("(", a, ")"), sep = "*", collapse = "+"),
-                                ")-(", paste(paste0(theta3, "^2"), paste0("(", astar, ")"), sep = "*", collapse = "+"), "))")
+                                paste(theta3, paste0("(", a, ")"), sep = "*", collapse = "+"),
+                                ")^2-(", paste(theta3, paste0("(", astar, ")"), sep = "*", collapse = "+"), ")^2)")
       tnde_logrr_formula <- paste0("(", paste(theta1, paste0("(", a, ")"), sep = "*", collapse = "+"), ")-(",
                                 paste(theta1, paste0("(", astar, ")"), sep = "*", collapse = "+"), ")+((",
                                 paste(theta3, paste0("(", a, ")"), sep = "*", collapse = "+"), ")-(",
                                 paste(theta3, paste0("(", astar, ")"), sep = "*", collapse = "+"), "))*(",
                                 beta0, "+", paste(beta1, paste0("(", a, ")"), sep = "*", collapse = "+"),
                                 "+", XC, "+", theta2, "*", variance, ")+0.5*", variance, "*((",
-                                paste(paste0(theta3, "^2"), paste0("(", a, ")"), sep = "*", collapse = "+"),
-                                ")-(", paste(paste0(theta3, "^2"), paste0("(", astar, ")"), sep = "*", collapse = "+"), "))")
+                                paste(theta3, paste0("(", a, ")"), sep = "*", collapse = "+"),
+                                ")^2-(", paste(theta3, paste0("(", astar, ")"), sep = "*", collapse = "+"), ")^2)")
       pnie_logrr_formula <- paste0(theta2, "*((", paste(beta1, paste0("(", a, ")"), sep = "*", collapse = "+"), ")-(",
                                 paste(beta1, paste0("(", astar, ")"), sep = "*", collapse = "+"), "))+(",
                                 paste(theta3, paste0("(", astar, ")"), sep = "*", collapse = "+"), ")*((",

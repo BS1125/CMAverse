@@ -209,10 +209,10 @@ est_rb <- function(data = NULL, indices = NULL, outReg = FALSE) {
         logRRcde <- sum(theta1 * a) - sum(theta1 * astar) + (sum(theta3 * a) - sum(theta3 * astar)) * mstar
         logRRpnde <- sum(theta1 * a) - sum(theta1 * astar) + (sum(theta3 * a) - sum(theta3 * astar)) *
           (beta0 + sum(beta1 * astar) + covariatesTerm + theta2  * variance) +
-          0.5 * variance * (sum(theta3 ^ 2 * a) - sum(theta3 ^ 2 * astar))
+          0.5 * variance * (sum(theta3 * a) ^ 2 - sum(theta3 * astar) ^ 2)
         logRRtnde <- sum(theta1 * a) - sum(theta1 * astar) + (sum(theta3 * a) - sum(theta3 * astar)) *
           (beta0 + sum(beta1 * a) + covariatesTerm + theta2  * variance) +
-          0.5 * variance * (sum(theta3 ^ 2 * a) - sum(theta3 ^ 2 * astar))
+          0.5 * variance * (sum(theta3 * a) ^ 2 - sum(theta3 * astar) ^ 2)
         logRRpnie <- theta2 * (sum(beta1 * a) - sum(beta1 * astar)) + sum(theta3  * astar) * (sum(beta1 * a) - sum(beta1 * astar))
         logRRtnie <- theta2 * (sum(beta1 * a) - sum(beta1 * astar)) + sum(theta3  * a) * (sum(beta1 * a) - sum(beta1 * astar))
         if (EMint) ERRcde <- (exp(sum(theta1 * a) - sum(theta1 * astar) + sum(theta3  * a) * mstar) -
