@@ -79,7 +79,7 @@ fixed_newd <- function(mstate_data, trans, a, astar, exposure, mediator, basec, 
   ## exposure block
   #print(class(mstate_data[,exposure]))
   if (class(mstate_data[,exposure]) %in% c("numeric", "integer")){
-    A_blk = matrix(rep(as.numeric(astar),9), nrow=3)
+    A_blk = diag(x=as.numeric(astar), 3) # each row belongs to one transition, as in C_blocks
     colnames(A_blk) = paste(exposure, ".", seq(1,3), sep="")
   } else { # if the exposure is a factor
     nlevel = length(levels(mstate_data[,exposure])) # extract the number of levels (Including ref) in the factor variable
@@ -152,6 +152,7 @@ fixed_newd <- function(mstate_data, trans, a, astar, exposure, mediator, basec, 
   } else{
     nlevel = length(levels(mstate_data[,exposure]))
     level_active = which(levels(mstate_data[,exposure]) == a) 
+    newd_A1M0[,colnames(A_blk)] = 0 # clear the dummy variables of astar before setting those of a
     if (level_active > 1){ # if active value is not the reference level
       if (nlevel > 2){
         newd_A1M0[1,paste(exposure, (level_active-1), ".", 1, sep="")] = 1

@@ -530,3 +530,33 @@ test_that("cmest_multistate correctly estimates RD and SD for a binary exposure"
   
 })
 
+
+test_that("cmest_multistate gives the same contrast whatever the coding of the exposure", {
+  # semi-competing risks data
+  set.seed(1)
+  n <- 150
+  dose <- sample(0:2, n, replace = TRUE)
+  C1 <- rnorm(n)
+  M <- rexp(n, 0.25*exp(-0.3*dose + 0.2*C1))
+  S <- rexp(n, 0.12*exp(-0.6*dose + 0.2*C1))
+  S <- ifelse(M < S, M + rexp(n, 0.3*exp(-0.6*dose + 0.2*C1)), S)
+  cens <- runif(n, 4, 15)
+  sc_data <- data.frame(M = pmin(M, S, cens), S = pmin(S, cens), 
+                        ind_M = as.numeric(M < pmin(S, cens)), ind_S = as.numeric(S <= cens), C1,
+                        A_num = dose, A_num10 = dose + 10,
+                        A_fac = factor(dose), A_fac1 = relevel(factor(dose), ref = "1"))
+  pt_est <- function(exposure, astar, a) {
+    cmest_multistate(data = sc_data, s = 3, multistate_seed = 1,
+                     exposure = exposure, mediator = "M", outcome = "S",
+                     yevent = "ind_S", mevent = "ind_M",
+                     basec = "C1", basecval = c("C1" = "0"),
+                     astar = astar, a = a, nboot = 1, EMint = FALSE,
+                     bh_method = "breslow", n_workers = 1)$pt_est
+  }
+  
+  # factor exposure: astar is the first level in A_fac1 but not in A_fac, and vice versa
+  expect_equal(pt_est("A_fac", "1", "2"), pt_est("A_fac1", "1", "2"), tolerance = 1e-6)
+  expect_equal(pt_est("A_fac1", "0", "1"), pt_est("A_fac", "0", "1"), tolerance = 1e-6)
+  # numeric exposure: adding a constant to the exposure, astar and a changes nothing
+  expect_equal(pt_est("A_num10", "10", "11"), pt_est("A_num", "0", "1"), tolerance = 1e-6)
+})
